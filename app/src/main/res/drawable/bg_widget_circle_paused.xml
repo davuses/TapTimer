@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/widget_circle_paused_bg" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/widget_paused_stroke"
+        android:dashWidth="5dp"
+        android:dashGap="4dp" />
+</shape>

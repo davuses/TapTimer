@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material You Widget Colors (Dark Mode) -->
+    <color name="widget_circle_bg">@android:color/system_neutral1_800</color>
+    <color name="widget_circle_paused_bg">@android:color/system_neutral2_700</color>
+    <color name="widget_paused_stroke">@android:color/system_accent1_200</color>
+    <color name="widget_text_primary">@android:color/system_neutral1_50</color>
+    <color name="widget_text_paused">@android:color/system_neutral2_300</color>
+    <color name="widget_text_secondary">@android:color/system_neutral2_300</color>
+    <color name="widget_play_bg">@android:color/system_accent1_200</color>
+    <color name="widget_play_paused_bg">@android:color/system_accent2_200</color>
+    <color name="widget_reset_bg">@android:color/system_accent3_200</color>
+    <color name="widget_icon_on_accent">@android:color/system_neutral1_900</color>
+    <color name="widget_ringing_stroke">@android:color/system_accent1_200</color>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">TapTimer</string>
+    <string name="widget_description">Circular Material You countdown timer widget</string>
+
+    <!-- Widget status and accessibility -->
+    <string name="status_paused">PAUSED</string>
+    <string name="status_ringing">TIME\'S UP</string>
+    <string name="cd_configure_timer">Configure timer preset</string>
+    <string name="cd_play_pause">Start or pause timer</string>
+    <string name="cd_start">Start timer</string>
+    <string name="cd_pause">Pause timer</string>
+    <string name="cd_resume">Resume timer</string>
+    <string name="cd_stop_alarm">Stop ringing timer</string>
+    <string name="cd_reset">Reset timer</string>
+
+    <!-- Alarm Notification -->
+    <string name="notification_channel_name">Timer Alarms</string>
+    <string name="notification_channel_desc">High-priority alerts when a countdown timer finishes</string>
+    <string name="notification_title_default">Timer Finished</string>
+    <string name="notification_title_labeled">%1$s — Timer Finished</string>
+    <string name="notification_body_single">%1$s timer is up</string>
+    <string name="notification_body_multiple">%1$s timer is up (%2$d timers ringing)</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_add_one_min">+1 min</string>
+</resources>
