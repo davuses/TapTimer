@@ -41,6 +41,22 @@ A minimalist, Material You circular countdown timer home screen widget for Andro
 
 On Windows PowerShell, use `.\gradlew.bat` instead of `./gradlew`.
 
+## Releases
+
+GitHub Actions automatically builds, tests, and publishes a signed APK + SHA-256 checksum whenever a version tag (`v*`) is pushed:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+You can also trigger a release manually from the **Actions → Auto Release** tab. To sign releases with your own production keystore instead of the default debug key, add these repository secrets:
+
+- `RELEASE_KEYSTORE_BASE64` — base64-encoded `.jks` / `.keystore` file
+- `RELEASE_KEYSTORE_PASSWORD`
+- `RELEASE_KEY_ALIAS`
+- `RELEASE_KEY_PASSWORD`
+
 ## Project Structure
 
 ```text
