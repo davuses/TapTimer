@@ -77,10 +77,9 @@ class TimerWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        TimerWidgetRenderer.updateWidgetIfSizeBucketChanged(
+        TimerWidgetRenderer.ensureWidgetRendered(
             context = context,
             appWidgetId = appWidgetId,
-            newOptions = newOptions,
             appWidgetManager = appWidgetManager
         )
     }
@@ -88,7 +87,7 @@ class TimerWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         for (appWidgetId in appWidgetIds) {
-            TimerWidgetRenderer.clearCachedBucket(appWidgetId)
+            TimerWidgetRenderer.clearCachedWidget(appWidgetId)
             TimerController.deleteWidget(context, appWidgetId)
         }
     }

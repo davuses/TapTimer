@@ -5,9 +5,9 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -18,82 +18,188 @@ import com.example.clocktimerwidget.timer.TimerStatus
 import com.example.clocktimerwidget.timer.TimerWidgetConfig
 import com.example.clocktimerwidget.ui.TimerConfigActivity
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
 
 object TimerWidgetRenderer {
 
     private const val TAG = "TimerWidgetRenderer"
     private const val ONE_HOUR_MS = 60 * 60 * 1000L
+    internal val CANONICAL_LAYOUT_RES = R.layout.widget_timer_compact
+
     // Chronometer truncates (mBase - now) / 1000 toward zero. Adding 900ms keeps
     // the initial running display aligned with TimerFormatter's ceiling rounding
     // and provides a ~1.9s buffer so minor alarm dispatch latency never flashes -00:01.
     private const val CHRONOMETER_CEILING_BUFFER_MS = 900L
 
+    /**
+     * Responsive size tiers mapped via Android 12+ [RemoteViews(Map<SizeF, RemoteViews>)].
+     *
+     * Every tier uses the exact same [CANONICAL_LAYOUT_RES] (`layoutId`) and scales its views
+     * dynamically via API 31 layout/padding/text setters. This gives two key guarantees:
+     * 1. The launcher picks the tier matching the widget's actual rendered bounds at layout time
+     *    (avoiding bogus oversized APPWIDGET_UPDATE_OPTIONS in OxygenOS / ColorOS widget stacks,
+     *    where 2x2 stack cells stay ~124x139dp and remain safely in [COMPACT]).
+     * 2. Because `layoutId` never changes after inflation, every state transition and resize uses
+     *    the fast `reapplyAsync` path and is never dropped by CustomLauncherAppWidgetHostView.
+     */
     internal enum class WidgetSizeBucket(
-        val layoutRes: Int,
+        val minSizeDp: SizeF,
+        val rootPaddingDp: Int,
+        val stageDp: Float,
+        val circleDp: Float,
+        val circlePaddingHorizDp: Int,
+        val playDp: Float,
+        val playMarginDp: Float,
+        val playPaddingDp: Int,
         val playBgRes: Int,
         val playPausedBgRes: Int,
+        val resetDp: Float,
+        val resetMarginDp: Float,
+        val resetPaddingDp: Int,
         val standardTextSp: Float,
-        val longTextSp: Float
+        val longTextSp: Float,
+        val labelTextSp: Float,
+        val labelPaddingHorizDp: Int,
+        val statusTextSp: Float
     ) {
         COMPACT(
-            layoutRes = R.layout.widget_timer_compact,
+            minSizeDp = SizeF(100f, 100f),
+            rootPaddingDp = 4,
+            stageDp = 102f,
+            circleDp = 76f,
+            circlePaddingHorizDp = 6,
+            playDp = 34f,
+            playMarginDp = 7f,
+            playPaddingDp = 8,
             playBgRes = R.drawable.bg_widget_play_squircle_compact,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_compact,
+            resetDp = 28f,
+            resetMarginDp = 10f,
+            resetPaddingDp = 6,
             standardTextSp = 19f,
-            longTextSp = 15f
+            longTextSp = 15f,
+            labelTextSp = 9f,
+            labelPaddingHorizDp = 4,
+            statusTextSp = 8f
         ),
         MEDIUM(
-            layoutRes = R.layout.widget_timer,
+            minSizeDp = SizeF(140f, 140f),
+            rootPaddingDp = 6,
+            stageDp = 128f,
+            circleDp = 96f,
+            circlePaddingHorizDp = 7,
+            playDp = 42f,
+            playMarginDp = 9f,
+            playPaddingDp = 10,
             playBgRes = R.drawable.bg_widget_play_squircle,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused,
-            standardTextSp = 23f,
-            longTextSp = 18f
+            resetDp = 34f,
+            resetMarginDp = 13f,
+            resetPaddingDp = 8,
+            standardTextSp = 24f,
+            longTextSp = 18.5f,
+            labelTextSp = 10.5f,
+            labelPaddingHorizDp = 5,
+            statusTextSp = 9f
+        ),
+        LARGE(
+            minSizeDp = SizeF(196f, 196f),
+            rootPaddingDp = 8,
+            stageDp = 180f,
+            circleDp = 136f,
+            circlePaddingHorizDp = 10,
+            playDp = 58f,
+            playMarginDp = 13f,
+            playPaddingDp = 14,
+            playBgRes = R.drawable.bg_widget_play_squircle_large,
+            playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_large,
+            resetDp = 46f,
+            resetMarginDp = 19f,
+            resetPaddingDp = 11,
+            standardTextSp = 34f,
+            longTextSp = 26f,
+            labelTextSp = 13.5f,
+            labelPaddingHorizDp = 8,
+            statusTextSp = 11f
+        ),
+        XLARGE(
+            minSizeDp = SizeF(256f, 256f),
+            rootPaddingDp = 10,
+            stageDp = 236f,
+            circleDp = 178f,
+            circlePaddingHorizDp = 14,
+            playDp = 76f,
+            playMarginDp = 17f,
+            playPaddingDp = 18,
+            playBgRes = R.drawable.bg_widget_play_squircle_xlarge,
+            playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_xlarge,
+            resetDp = 60f,
+            resetMarginDp = 25f,
+            resetPaddingDp = 14,
+            standardTextSp = 44f,
+            longTextSp = 34f,
+            labelTextSp = 17f,
+            labelPaddingHorizDp = 10,
+            statusTextSp = 13f
+        ),
+        XXLARGE(
+            minSizeDp = SizeF(320f, 320f),
+            rootPaddingDp = 12,
+            stageDp = 296f,
+            circleDp = 224f,
+            circlePaddingHorizDp = 18,
+            playDp = 94f,
+            playMarginDp = 22f,
+            playPaddingDp = 22,
+            playBgRes = R.drawable.bg_widget_play_squircle_xlarge,
+            playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_xlarge,
+            resetDp = 74f,
+            resetMarginDp = 32f,
+            resetPaddingDp = 18,
+            standardTextSp = 55f,
+            longTextSp = 42f,
+            labelTextSp = 21f,
+            labelPaddingHorizDp = 12,
+            statusTextSp = 16f
         )
     }
 
-    private val lastRenderedBucket = ConcurrentHashMap<Int, WidgetSizeBucket>()
+    private val renderedWidgetIds = ConcurrentHashMap.newKeySet<Int>()
 
     fun updateWidget(
         context: Context,
         appWidgetId: Int,
-        appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(context),
-        optionsOverride: Bundle? = null
-    ) {
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val config = TimerPrefsStore.getTimer(context, appWidgetId)
-        val options = optionsOverride ?: appWidgetManager.getAppWidgetOptions(appWidgetId)
-        val bucket = resolveSizeBucket(options)
-        lastRenderedBucket[appWidgetId] = bucket
-
-        val views = buildRemoteViewsForBucket(
-            context = context,
-            config = config,
-            bucket = bucket,
-            attachClicks = true
-        )
-        appWidgetManager.updateAppWidget(appWidgetId, views)
-        Log.i(
-            TAG,
-            "Updated widget=$appWidgetId state=${config.state} bucket=$bucket label='${config.label}'"
-        )
-    }
-
-    fun updateWidgetIfSizeBucketChanged(
-        context: Context,
-        appWidgetId: Int,
-        newOptions: Bundle,
         appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(context)
     ) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val newBucket = resolveSizeBucket(newOptions)
-        if (lastRenderedBucket[appWidgetId] == newBucket) {
-            return
-        }
-        updateWidget(context, appWidgetId, appWidgetManager, optionsOverride = newOptions)
+        val config = TimerPrefsStore.getTimer(context, appWidgetId)
+        val views = buildResponsiveRemoteViews(
+            context = context,
+            config = config,
+            attachClicks = true
+        )
+        renderedWidgetIds.add(appWidgetId)
+        appWidgetManager.updateAppWidget(appWidgetId, views)
+        Log.i(
+            TAG,
+            "Updated responsive widget=$appWidgetId state=${config.state} tiers=${WidgetSizeBucket.entries.size} label='${config.label}'"
+        )
     }
 
-    fun clearCachedBucket(appWidgetId: Int) {
-        lastRenderedBucket.remove(appWidgetId)
+    fun ensureWidgetRendered(
+        context: Context,
+        appWidgetId: Int,
+        appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(context)
+    ) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        if (renderedWidgetIds.contains(appWidgetId)) {
+            return
+        }
+        updateWidget(context, appWidgetId, appWidgetManager)
+    }
+
+    fun clearCachedWidget(appWidgetId: Int) {
+        renderedWidgetIds.remove(appWidgetId)
     }
 
     fun buildPreviewRemoteViews(
@@ -113,38 +219,41 @@ object TimerWidgetRenderer {
         )
     }
 
-    internal fun buildRemoteViewsForOptions(
+    internal fun buildResponsiveRemoteViews(
         context: Context,
         config: TimerWidgetConfig,
-        options: Bundle?,
         attachClicks: Boolean = true
     ): RemoteViews {
-        val bucket = resolveSizeBucket(options)
-        return buildRemoteViewsForBucket(context, config, bucket, attachClicks)
+        val viewMapping = LinkedHashMap<SizeF, RemoteViews>(WidgetSizeBucket.entries.size)
+        for (bucket in WidgetSizeBucket.entries) {
+            viewMapping[bucket.minSizeDp] = buildRemoteViewsForBucket(
+                context = context,
+                config = config,
+                bucket = bucket,
+                attachClicks = attachClicks
+            )
+        }
+        return RemoteViews(viewMapping)
     }
 
-    /**
-     * Always use a single canonical runtime layout ([WidgetSizeBucket.COMPACT]) so the
-     * RemoteViews layoutId never changes after inflation.
-     *
-     * On OxygenOS / ColorOS launchers, dragging a widget into a 2x2 StackGroupView fires
-     * bogus oversized APPWIDGET_UPDATE_OPTIONS (e.g. 324x552, 324x180, 188x552) even though
-     * the stack cell remains 124x139dp, AND CustomLauncherAppWidgetHostView silently drops
-     * RemoteViews updates whenever the layoutId differs from the inflated view's layoutId.
-     * Keeping one fixed layoutId guarantees every update uses the 1ms reapplyAsync fast path
-     * and never clips buttons inside compact 2x2 stack cells.
-     */
-    internal fun resolveSizeBucket(@Suppress("UNUSED_PARAMETER") options: Bundle?): WidgetSizeBucket {
-        return WidgetSizeBucket.COMPACT
+    internal fun resolveSizeBucket(actualSizeDp: SizeF?): WidgetSizeBucket {
+        if (actualSizeDp == null) return WidgetSizeBucket.COMPACT
+        return WidgetSizeBucket.entries
+            .lastOrNull {
+                actualSizeDp.width >= it.minSizeDp.width &&
+                    actualSizeDp.height >= it.minSizeDp.height
+            }
+            ?: WidgetSizeBucket.COMPACT
     }
 
-    private fun buildRemoteViewsForBucket(
+    internal fun buildRemoteViewsForBucket(
         context: Context,
         config: TimerWidgetConfig,
         bucket: WidgetSizeBucket,
-        attachClicks: Boolean
+        attachClicks: Boolean = true
     ): RemoteViews {
-        val views = RemoteViews(context.packageName, bucket.layoutRes)
+        val views = RemoteViews(context.packageName, CANONICAL_LAYOUT_RES)
+        applyBucketSizing(context, views, bucket)
 
         if (config.label.isNotBlank()) {
             views.setTextViewText(R.id.timer_label, config.label)
@@ -358,6 +467,82 @@ object TimerWidgetRenderer {
         }
 
         return views
+    }
+
+    private fun applyBucketSizing(
+        context: Context,
+        views: RemoteViews,
+        bucket: WidgetSizeBucket
+    ) {
+        val density = context.resources.displayMetrics.density
+        fun dpToPx(dp: Int): Int = (dp * density).roundToInt()
+
+        val rootPadPx = dpToPx(bucket.rootPaddingDp)
+        views.setViewPadding(R.id.widget_root, rootPadPx, rootPadPx, rootPadPx, rootPadPx)
+
+        views.setViewLayoutWidth(R.id.widget_stage, bucket.stageDp, TypedValue.COMPLEX_UNIT_DIP)
+        views.setViewLayoutHeight(R.id.widget_stage, bucket.stageDp, TypedValue.COMPLEX_UNIT_DIP)
+
+        views.setViewLayoutWidth(
+            R.id.widget_circle_container,
+            bucket.circleDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        views.setViewLayoutHeight(
+            R.id.widget_circle_container,
+            bucket.circleDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        val circlePadPx = dpToPx(bucket.circlePaddingHorizDp)
+        views.setViewPadding(R.id.widget_circle_container, circlePadPx, 0, circlePadPx, 0)
+
+        views.setTextViewTextSize(
+            R.id.timer_label,
+            TypedValue.COMPLEX_UNIT_SP,
+            bucket.labelTextSp
+        )
+        val labelPadPx = dpToPx(bucket.labelPaddingHorizDp)
+        views.setViewPadding(R.id.timer_label, labelPadPx, 0, labelPadPx, 0)
+
+        views.setTextViewTextSize(
+            R.id.timer_status_text,
+            TypedValue.COMPLEX_UNIT_SP,
+            bucket.statusTextSp
+        )
+
+        views.setViewLayoutWidth(R.id.btn_play_pause, bucket.playDp, TypedValue.COMPLEX_UNIT_DIP)
+        views.setViewLayoutHeight(R.id.btn_play_pause, bucket.playDp, TypedValue.COMPLEX_UNIT_DIP)
+        views.setViewLayoutMargin(
+            R.id.btn_play_pause,
+            RemoteViews.MARGIN_START,
+            bucket.playMarginDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        views.setViewLayoutMargin(
+            R.id.btn_play_pause,
+            RemoteViews.MARGIN_BOTTOM,
+            bucket.playMarginDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        val playPadPx = dpToPx(bucket.playPaddingDp)
+        views.setViewPadding(R.id.btn_play_pause, playPadPx, playPadPx, playPadPx, playPadPx)
+
+        views.setViewLayoutWidth(R.id.btn_reset, bucket.resetDp, TypedValue.COMPLEX_UNIT_DIP)
+        views.setViewLayoutHeight(R.id.btn_reset, bucket.resetDp, TypedValue.COMPLEX_UNIT_DIP)
+        views.setViewLayoutMargin(
+            R.id.btn_reset,
+            RemoteViews.MARGIN_TOP,
+            bucket.resetMarginDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        views.setViewLayoutMargin(
+            R.id.btn_reset,
+            RemoteViews.MARGIN_END,
+            bucket.resetMarginDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        val resetPadPx = dpToPx(bucket.resetPaddingDp)
+        views.setViewPadding(R.id.btn_reset, resetPadPx, resetPadPx, resetPadPx, resetPadPx)
     }
 
     private fun createWidgetActionPendingIntent(

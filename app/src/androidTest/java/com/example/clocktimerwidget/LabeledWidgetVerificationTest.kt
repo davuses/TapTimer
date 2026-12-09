@@ -3,7 +3,7 @@ package com.example.clocktimerwidget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
+import android.util.SizeF
 import android.view.View
 import android.view.View.MeasureSpec
 import android.widget.Chronometer
@@ -138,26 +138,11 @@ class LabeledWidgetVerificationTest {
     }
 
     @Test
-    fun widgetStackSizes_andColorOnlyPausedState_reapplyCleanly() {
-        val sizeCases = listOf(
-            Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 124)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 139)
-            },
-            Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 160)
-            },
-            Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 324)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 552)
-            }
-        )
-
+    fun widgetResponsiveTiers_andColorOnlyPausedState_reapplyCleanly() {
         val expectedPrimary = context.getColor(R.color.widget_text_primary)
         val expectedPaused = context.getColor(R.color.widget_text_paused)
 
-        for (options in sizeCases) {
+        for (bucket in TimerWidgetRenderer.WidgetSizeBucket.entries) {
             val baseConfig = TimerWidgetConfig(
                 appWidgetId = testWidgetId,
                 presetDurationMs = 120_000L,
@@ -168,7 +153,8 @@ class LabeledWidgetVerificationTest {
             )
 
             val parent = FrameLayout(context)
-            val idleRv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, baseConfig, options)
+            val idleRv = TimerWidgetRenderer.buildRemoteViewsForBucket(context, baseConfig, bucket)
+            assertEquals(TimerWidgetRenderer.CANONICAL_LAYOUT_RES, idleRv.layoutId)
             val view = idleRv.apply(context, parent)
 
             val labelView = view.findViewById<TextView>(R.id.timer_label)
@@ -183,12 +169,13 @@ class LabeledWidgetVerificationTest {
             assertEquals(View.GONE, statusView.visibility)
             assertEquals(expectedPrimary, staticView.currentTextColor)
 
-            // Reapply -> RUNNING (simulates tapping Play inside a widget stack)
+            // Reapply -> RUNNING (simulates tapping Play inside a widget stack or resized widget)
             val runningConfig = baseConfig.copy(
                 state = TimerStatus.RUNNING,
                 endWallClockMs = System.currentTimeMillis() + 120_000L
             )
-            val runningRv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, runningConfig, options)
+            val runningRv = TimerWidgetRenderer.buildRemoteViewsForBucket(context, runningConfig, bucket)
+            assertEquals(TimerWidgetRenderer.CANONICAL_LAYOUT_RES, runningRv.layoutId)
             runningRv.reapply(context, view)
             assertEquals(View.VISIBLE, chronoView.visibility)
             assertTrue(chronoView.isCountDown)
@@ -201,7 +188,8 @@ class LabeledWidgetVerificationTest {
                 remainingMs = 95_000L,
                 endWallClockMs = 0L
             )
-            val pausedRv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, pausedConfig, options)
+            val pausedRv = TimerWidgetRenderer.buildRemoteViewsForBucket(context, pausedConfig, bucket)
+            assertEquals(TimerWidgetRenderer.CANONICAL_LAYOUT_RES, pausedRv.layoutId)
             pausedRv.reapply(context, view)
             assertEquals(View.GONE, chronoView.visibility)
             assertEquals(View.VISIBLE, staticView.visibility)
@@ -218,27 +206,34 @@ class LabeledWidgetVerificationTest {
     }
 
     @Test
-    fun bogusStackOptions_keepStableLayoutId_andReapplyCleanly() {
-        val compactOptions = Bundle().apply {
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 124)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 139)
-        }
-        val bogusStackOptionsList = listOf(
-            Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 324)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 552)
-            },
-            Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 324)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
-            },
-            Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 188)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 552)
-            }
+    fun responsiveRemoteViews_scalesMonotonically_withStableLayoutId() {
+        // Verify size bucket selection protects compact 2x2 stack cells and scales larger cells
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.COMPACT,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(124f, 139f))
+        )
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.MEDIUM,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(155f, 165f))
+        )
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.MEDIUM,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(320f, 150f))
+        )
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.LARGE,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(210f, 220f))
+        )
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.XLARGE,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(270f, 280f))
+        )
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.XXLARGE,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(340f, 360f))
         )
 
-        val idleConfig = TimerWidgetConfig(
+        val config = TimerWidgetConfig(
             appWidgetId = testWidgetId,
             presetDurationMs = 120_000L,
             remainingMs = 120_000L,
@@ -247,30 +242,74 @@ class LabeledWidgetVerificationTest {
             label = "boo boo boo"
         )
 
-        val parent = FrameLayout(context)
-        val initialRv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, idleConfig, compactOptions)
-        val hostView = initialRv.apply(context, parent)
-
-        for (bogusOptions in bogusStackOptionsList) {
-            val runningConfig = idleConfig.copy(
+        // Verify responsive RemoteViews(Map<SizeF, RemoteViews>) inflates & reapplies cleanly
+        val responsiveParent = FrameLayout(context)
+        val responsiveIdle = TimerWidgetRenderer.buildResponsiveRemoteViews(context, config)
+        val responsiveView = responsiveIdle.apply(context, responsiveParent)
+        val responsiveRunning = TimerWidgetRenderer.buildResponsiveRemoteViews(
+            context,
+            config.copy(
                 state = TimerStatus.RUNNING,
                 endWallClockMs = System.currentTimeMillis() + 120_000L
             )
-            val runningRv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, runningConfig, bogusOptions)
-            assertEquals(initialRv.layoutId, runningRv.layoutId)
-            runningRv.reapply(context, hostView)
+        )
+        responsiveRunning.reapply(context, responsiveView)
+        assertEquals(
+            View.VISIBLE,
+            responsiveView.findViewById<Chronometer>(R.id.timer_chronometer).visibility
+        )
 
-            val chronoView = hostView.findViewById<Chronometer>(R.id.timer_chronometer)
-            val staticView = hostView.findViewById<TextView>(R.id.timer_static_text)
-            assertEquals(View.VISIBLE, chronoView.visibility)
-            assertEquals(View.GONE, staticView.visibility)
+        // Verify single inflated view scales monotonically across all tiers using the same layoutId
+        val parent = FrameLayout(context)
+        val initialRv = TimerWidgetRenderer.buildRemoteViewsForBucket(
+            context,
+            config,
+            TimerWidgetRenderer.WidgetSizeBucket.COMPACT
+        )
+        val hostView = initialRv.apply(context, parent)
 
-            val resetRv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, idleConfig, bogusOptions)
-            assertEquals(initialRv.layoutId, resetRv.layoutId)
-            resetRv.reapply(context, hostView)
-            assertEquals(View.GONE, chronoView.visibility)
-            assertEquals(View.VISIBLE, staticView.visibility)
-            assertEquals("02:00", staticView.text.toString())
+        var previousStageWidth = 0
+        var previousCircleWidth = 0
+        var previousPlayWidth = 0
+        var previousTextSizePx = 0f
+
+        for (bucket in TimerWidgetRenderer.WidgetSizeBucket.entries) {
+            val tierRv = TimerWidgetRenderer.buildRemoteViewsForBucket(context, config, bucket)
+            assertEquals(initialRv.layoutId, tierRv.layoutId)
+            tierRv.reapply(context, hostView)
+
+            hostView.measure(
+                MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY)
+            )
+            hostView.layout(0, 0, 1600, 1600)
+
+            val stage = hostView.findViewById<View>(R.id.widget_stage)
+            val circle = hostView.findViewById<View>(R.id.widget_circle_container)
+            val play = hostView.findViewById<View>(R.id.btn_play_pause)
+            val staticText = hostView.findViewById<TextView>(R.id.timer_static_text)
+
+            assertTrue(
+                "Stage width should increase for $bucket (${stage.width} > $previousStageWidth)",
+                stage.width > previousStageWidth
+            )
+            assertTrue(
+                "Circle width should increase for $bucket (${circle.width} > $previousCircleWidth)",
+                circle.width > previousCircleWidth
+            )
+            assertTrue(
+                "Play button width should increase for $bucket (${play.width} > $previousPlayWidth)",
+                play.width > previousPlayWidth
+            )
+            assertTrue(
+                "Text size should increase for $bucket (${staticText.textSize} > $previousTextSizePx)",
+                staticText.textSize > previousTextSizePx
+            )
+
+            previousStageWidth = stage.width
+            previousCircleWidth = circle.width
+            previousPlayWidth = play.width
+            previousTextSizePx = staticText.textSize
         }
     }
 
@@ -288,7 +327,11 @@ class LabeledWidgetVerificationTest {
         )
         TimerPrefsStore.saveTimer(context, expiredConfig)
 
-        val rv = TimerWidgetRenderer.buildRemoteViewsForOptions(context, expiredConfig, null)
+        val rv = TimerWidgetRenderer.buildRemoteViewsForBucket(
+            context,
+            expiredConfig,
+            TimerWidgetRenderer.WidgetSizeBucket.COMPACT
+        )
         val view = rv.apply(context, FrameLayout(context))
         val chronoView = view.findViewById<Chronometer>(R.id.timer_chronometer)
         val staticView = view.findViewById<TextView>(R.id.timer_static_text)

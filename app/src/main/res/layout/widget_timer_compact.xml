@@ -6,6 +6,7 @@
     android:padding="4dp">
 
     <FrameLayout
+        android:id="@+id/widget_stage"
         android:layout_width="102dp"
         android:layout_height="102dp"
         android:layout_gravity="center">
@@ -85,7 +86,7 @@
             android:contentDescription="@string/cd_play_pause"
             android:focusable="true"
             android:padding="8dp"
-            android:scaleType="centerInside"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_widget_play" />
 
         <ImageView
@@ -100,7 +101,7 @@
             android:contentDescription="@string/cd_reset"
             android:focusable="true"
             android:padding="6dp"
-            android:scaleType="centerInside"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_widget_reset" />
     </FrameLayout>
 </FrameLayout>
