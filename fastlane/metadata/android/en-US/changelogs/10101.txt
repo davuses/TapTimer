@@ -1,0 +1,1 @@
+- F-Droid build compliance: removed foojay Gradle toolchain plugin and switched versionCode/versionName to static literals for F-Droid checkupdates

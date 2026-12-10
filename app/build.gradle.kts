@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.davuses.taptimer"
         minSdk = 31
         targetSdk = 37
-        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 10100
-        versionName = (project.findProperty("versionName") as String?) ?: "1.1.0"
+        versionCode = 10101
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
