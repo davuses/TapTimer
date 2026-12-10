@@ -4,7 +4,7 @@ Concise project instructions for AI agents working on this Android Studio projec
 
 ## Project Overview
 
-**TapTimer** (`com.example.clocktimerwidget`) is a minimalist Material You circular countdown timer home screen widget with a Jetpack Compose companion/configuration app.
+**TapTimer** (`applicationId = io.github.davuses.taptimer`, `namespace = com.example.clocktimerwidget`) is a minimalist Material You circular countdown timer home screen widget with a Jetpack Compose companion/configuration app.
 
 - **SDK / Build**: `minSdk = 31` (Android 12+), `compileSdk = 37`, `targetSdk = 37`, AGP `9.5.3`, Kotlin `2.2.10`, Gradle `9.6.0`, Compose BOM `2026.02.01`, JDK `25` (Gradle daemon) / Java 11 bytecode target.
 - **No DI framework or database**: State is managed via lightweight Kotlin `object` singletons (`TimerController`, `TimerPrefsStore`, `TimerAlarmScheduler`, `TimerWidgetRenderer`) backed by `SharedPreferences`. Keep it simple—do not introduce Hilt, Room, or unnecessary abstractions unless requested.
@@ -62,7 +62,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;C:\Users\admin\
 ## Device Run & Visual Inspection Workflow
 
 1. **Ensure a device/emulator is online**: `adb devices -l` (or `android emulator start Medium_Phone_API_37.0`).
-2. **Install & launch**: `android run` (or `.\gradlew.bat :app:installDebug` + `adb shell am start -n com.example.clocktimerwidget/.MainActivity`).
+2. **Install & launch**: `android run` (or `.\gradlew.bat :app:installDebug` + `adb shell am start -n io.github.davuses.taptimer/com.example.clocktimerwidget.MainActivity`).
 3. **Inspect UI hierarchy**: `android layout --pretty` (fast, text-based; use `--flat` or `--full` as needed).
 4. **Visual verification**: `android screen capture --output <path>.png` (add `--annotate` to locate elements visually, then inspect the PNG before acting).
 5. **Interact**: `adb shell input tap <x> <y>` (or `android screen resolve`), `adb shell input text`, `adb shell input swipe`, or broadcast intents for widget/alarm flows.

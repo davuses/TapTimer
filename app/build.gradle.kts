@@ -10,13 +10,19 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.clocktimerwidget"
+        applicationId = "io.github.davuses.taptimer"
         minSdk = 31
         targetSdk = 37
-        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
-        versionName = (project.findProperty("versionName") as String?) ?: "1.0.0"
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 10100
+        versionName = (project.findProperty("versionName") as String?) ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Required by F-Droid: exclude Google Play encrypted dependency metadata blocks
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     signingConfigs {

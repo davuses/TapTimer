@@ -1,0 +1,11 @@
+TapTimer is a minimalist, Material You circular countdown timer home screen widget for Android 12+. Pin multiple independent timers (0:10, 0:30, 1:30, 2:00, 5:00, 10:00, or any custom MM:SS duration) directly to your home screen or widget stack and control them with a single tap.
+
+Features:
+- 1-Tap Widget Controls: Start, pause, resume, dismiss, or reset any timer directly from the home screen without opening the app.
+- Multiple Independent Timers: Pin as many timers as you want, each with its own preset duration, optional label, sound, and vibration settings.
+- Configure Before Pinning: Pick a quick preset or custom MM:SS duration, add an optional label, preview it live, and pin it straight to your home screen. Tap the center digits of any placed widget anytime to reconfigure it.
+- Material You Dynamic Colors: Adapts automatically to your Android wallpaper palette in light and dark mode with tabular numerals and a clean color-only paused state.
+- Zero-Battery Native Countdown: Uses Android's native countdown Chronometer (no periodic background ticking) and AlarmManager.setAlarmClock for reliable expiry alerts even in Doze mode.
+- Responsive & Widget Stack Friendly: Scales cleanly from compact 2x2 cells and OEM widget stacks up to large grid sizes, with zoom-proof typography and no label clipping.
+- Alarm Notification Controls: High-priority foreground alarm notification with Dismiss and +1 min quick actions, plus automatic timer restoration across device reboots.
+- Privacy First: 100% offline, no internet permission, no ads, no analytics, and no proprietary SDKs.

@@ -1,0 +1,26 @@
+Categories:
+  - Time
+
+License: GPL-3.0-or-later
+AuthorName: davuses
+SourceCode: https://github.com/davuses/TapTimer
+IssueTracker: https://github.com/davuses/TapTimer/issues
+Changelog: https://github.com/davuses/TapTimer/releases
+
+AutoName: TapTimer
+
+RepoType: git
+Repo: https://github.com/davuses/TapTimer.git
+
+Builds:
+  - versionName: 1.1.0
+    versionCode: 10100
+    commit: v1.1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.1.0
+CurrentVersionCode: 10100

@@ -1,0 +1,3 @@
+- Responsive 6-tier widget scaling (MINI to XXLARGE) with single-layout RemoteViews for OEM widget stacks
+- Fixed label geometry so center digits never shift or overlap buttons across all sizes and system font-size zoom levels
+- Prepared for F-Droid distribution with io.github.davuses.taptimer application ID and GPL-3.0-or-later license

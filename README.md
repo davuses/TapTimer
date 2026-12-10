@@ -84,3 +84,7 @@ app/src/main/
     ├── drawable/                        # Adaptive icon & Material You vector/shape drawables
     └── values/ & values-night/          # Dynamic color tokens & strings
 ```
+
+## License
+
+TapTimer is licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
