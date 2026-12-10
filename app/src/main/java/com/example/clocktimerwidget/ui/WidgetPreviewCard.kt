@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -23,13 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.clocktimerwidget.R
 import com.example.clocktimerwidget.timer.TimerFormatter
 
@@ -46,6 +49,12 @@ fun CircularTimerWidgetPreview(
     val resetBg = colorResource(id = R.color.widget_reset_bg)
     val iconTint = colorResource(id = R.color.widget_icon_on_accent)
 
+    val density = LocalDensity.current
+    val digitsFontSize = with(density) {
+        (if (durationMs >= 3600_000L) 26.dp else 34.dp).toSp()
+    }
+    val labelFontSize = with(density) { 13.5.dp.toSp() }
+
     Box(
         modifier = modifier.size(164.dp),
         contentAlignment = Alignment.Center
@@ -58,33 +67,36 @@ fun CircularTimerWidgetPreview(
                 .background(circleColor),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 10.dp)
-            ) {
-                if (label.isNotBlank()) {
-                    Text(
-                        text = label.trim(),
-                        color = textSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                }
+            if (label.isNotBlank()) {
                 Text(
-                    text = TimerFormatter.formatDuration(durationMs),
-                    color = textPrimary,
+                    text = label.trim(),
+                    color = textSecondary,
                     style = TextStyle(
-                        fontSize = if (durationMs >= 3600_000L) 24.sp else 30.sp,
+                        fontSize = labelFontSize,
                         fontWeight = FontWeight.Medium,
-                        fontFeatureSettings = "tnum"
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
                     ),
-                    maxLines = 1
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 26.dp)
+                        .widthIn(max = 70.dp)
                 )
             }
+            Text(
+                text = TimerFormatter.formatDuration(durationMs),
+                color = textPrimary,
+                style = TextStyle(
+                    fontSize = digitsFontSize,
+                    fontWeight = FontWeight.Medium,
+                    fontFeatureSettings = "tnum",
+                    platformStyle = PlatformTextStyle(includeFontPadding = false)
+                ),
+                maxLines = 1,
+                modifier = Modifier.align(Alignment.Center)
+            )
         }
 
         // Bottom-left overlapping squircle Play/Pause button

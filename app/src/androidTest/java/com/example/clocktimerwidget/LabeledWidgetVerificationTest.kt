@@ -207,7 +207,11 @@ class LabeledWidgetVerificationTest {
 
     @Test
     fun responsiveRemoteViews_scalesMonotonically_withStableLayoutId() {
-        // Verify size bucket selection protects compact 2x2 stack cells and scales larger cells
+        // Verify size bucket selection fills 2x2 cells cleanly and scales larger cells
+        assertEquals(
+            TimerWidgetRenderer.WidgetSizeBucket.MINI,
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(108f, 108f))
+        )
         assertEquals(
             TimerWidgetRenderer.WidgetSizeBucket.COMPACT,
             TimerWidgetRenderer.resolveSizeBucket(SizeF(124f, 139f))
@@ -222,15 +226,15 @@ class LabeledWidgetVerificationTest {
         )
         assertEquals(
             TimerWidgetRenderer.WidgetSizeBucket.LARGE,
-            TimerWidgetRenderer.resolveSizeBucket(SizeF(210f, 220f))
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(188f, 180f))
         )
         assertEquals(
             TimerWidgetRenderer.WidgetSizeBucket.XLARGE,
-            TimerWidgetRenderer.resolveSizeBucket(SizeF(270f, 280f))
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(220f, 230f))
         )
         assertEquals(
             TimerWidgetRenderer.WidgetSizeBucket.XXLARGE,
-            TimerWidgetRenderer.resolveSizeBucket(SizeF(340f, 360f))
+            TimerWidgetRenderer.resolveSizeBucket(SizeF(280f, 290f))
         )
 
         val config = TimerWidgetConfig(
@@ -344,5 +348,89 @@ class LabeledWidgetVerificationTest {
         // Reconciling an expired RUNNING timer transitions it cleanly to RINGING
         assertTrue(TimerController.reconcileIfExpired(context, testWidgetId))
         assertEquals(TimerStatus.RINGING, TimerPrefsStore.getTimer(context, testWidgetId).state)
+    }
+
+    @Test
+    fun labelPresence_neverShiftsDigits_andNeverOverlapsButtonsOrClips_acrossAllTiers() {
+        val unlabeled = TimerWidgetConfig(
+            appWidgetId = testWidgetId,
+            presetDurationMs = 120_000L,
+            remainingMs = 120_000L,
+            endWallClockMs = 0L,
+            state = TimerStatus.IDLE,
+            label = ""
+        )
+        val longLabeled = unlabeled.copy(label = "Morning Espresso")
+        val longLabeledRinging = longLabeled.copy(
+            remainingMs = 0L,
+            state = TimerStatus.RINGING
+        )
+
+        for (bucket in TimerWidgetRenderer.WidgetSizeBucket.entries) {
+            val parent = FrameLayout(context)
+            val view = TimerWidgetRenderer
+                .buildRemoteViewsForBucket(context, unlabeled, bucket)
+                .apply(context, parent)
+
+            fun measureAndLayout() {
+                view.measure(
+                    MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY)
+                )
+                view.layout(0, 0, 1600, 1600)
+            }
+
+            measureAndLayout()
+            val circle = view.findViewById<View>(R.id.widget_circle_container)
+            val labelView = view.findViewById<TextView>(R.id.timer_label)
+            val staticView = view.findViewById<TextView>(R.id.timer_static_text)
+            val statusView = view.findViewById<TextView>(R.id.timer_status_text)
+            val playBtn = view.findViewById<View>(R.id.btn_play_pause)
+
+            val unlabeledTop = staticView.top
+            val unlabeledBottom = staticView.bottom
+
+            // Reapply with max-length label: center digits must stay at the exact same position
+            TimerWidgetRenderer
+                .buildRemoteViewsForBucket(context, longLabeled, bucket)
+                .reapply(context, view)
+            measureAndLayout()
+
+            assertEquals("Digit top shifted when label added in $bucket", unlabeledTop, staticView.top)
+            assertEquals("Digit bottom shifted when label added in $bucket", unlabeledBottom, staticView.bottom)
+            assertEquals(View.VISIBLE, labelView.visibility)
+            assertTrue(
+                "Label should stay strictly above digits in $bucket (${labelView.bottom} <= ${staticView.top})",
+                labelView.bottom <= staticView.top
+            )
+            assertTrue(
+                "Label should fit inside circle bounds in $bucket",
+                labelView.top >= 0 && labelView.left >= 0 && labelView.right <= circle.width
+            )
+
+            // Digits in circle coordinates converted to stage coordinates must stay above Play button
+            val digitsBottomInStage = circle.top + staticView.bottom
+            assertTrue(
+                "Digits should stay above Play button in $bucket ($digitsBottomInStage <= ${playBtn.top})",
+                digitsBottomInStage <= playBtn.top
+            )
+
+            // Reapply in RINGING state with long label + TIME'S UP: digits still stay centered & no overlap
+            TimerWidgetRenderer
+                .buildRemoteViewsForBucket(context, longLabeledRinging, bucket)
+                .reapply(context, view)
+            measureAndLayout()
+
+            assertEquals("Digit top shifted in RINGING state in $bucket", unlabeledTop, staticView.top)
+            assertEquals(View.VISIBLE, statusView.visibility)
+            assertTrue(
+                "Status text should stay below digits in $bucket (${statusView.top} >= ${staticView.bottom})",
+                statusView.top >= staticView.bottom
+            )
+            assertTrue(
+                "Status text should fit inside circle in $bucket (${statusView.bottom} <= ${circle.height})",
+                statusView.bottom <= circle.height
+            )
+        }
     }
 }

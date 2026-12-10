@@ -56,111 +56,145 @@ object TimerWidgetRenderer {
         val resetDp: Float,
         val resetMarginDp: Float,
         val resetPaddingDp: Int,
-        val standardTextSp: Float,
-        val longTextSp: Float,
-        val labelTextSp: Float,
-        val labelPaddingHorizDp: Int,
-        val statusTextSp: Float
+        val standardTextDp: Float,
+        val longTextDp: Float,
+        val labelTextDp: Float,
+        val labelTopMarginDp: Float,
+        val labelMaxWidthDp: Float,
+        val statusTextDp: Float,
+        val statusBottomMarginDp: Float
     ) {
-        COMPACT(
-            minSizeDp = SizeF(100f, 100f),
-            rootPaddingDp = 4,
-            stageDp = 102f,
-            circleDp = 76f,
+        MINI(
+            minSizeDp = SizeF(96f, 96f),
+            rootPaddingDp = 0,
+            stageDp = 104f,
+            circleDp = 90f,
             circlePaddingHorizDp = 6,
-            playDp = 34f,
-            playMarginDp = 7f,
-            playPaddingDp = 8,
+            playDp = 38f,
+            playMarginDp = 1f,
+            playPaddingDp = 9,
             playBgRes = R.drawable.bg_widget_play_squircle_compact,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_compact,
-            resetDp = 28f,
-            resetMarginDp = 10f,
-            resetPaddingDp = 6,
-            standardTextSp = 19f,
-            longTextSp = 15f,
-            labelTextSp = 9f,
-            labelPaddingHorizDp = 4,
-            statusTextSp = 8f
+            resetDp = 30f,
+            resetMarginDp = 5f,
+            resetPaddingDp = 7,
+            standardTextDp = 22f,
+            longTextDp = 17f,
+            labelTextDp = 9.5f,
+            labelTopMarginDp = 17f,
+            labelMaxWidthDp = 46f,
+            statusTextDp = 8f,
+            statusBottomMarginDp = 18f
         ),
-        MEDIUM(
-            minSizeDp = SizeF(140f, 140f),
-            rootPaddingDp = 6,
-            stageDp = 128f,
-            circleDp = 96f,
+        COMPACT(
+            minSizeDp = SizeF(120f, 120f),
+            rootPaddingDp = 0,
+            stageDp = 122f,
+            circleDp = 106f,
             circlePaddingHorizDp = 7,
-            playDp = 42f,
-            playMarginDp = 9f,
+            playDp = 44f,
+            playMarginDp = 1f,
             playPaddingDp = 10,
             playBgRes = R.drawable.bg_widget_play_squircle,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused,
-            resetDp = 34f,
-            resetMarginDp = 13f,
+            resetDp = 36f,
+            resetMarginDp = 5f,
             resetPaddingDp = 8,
-            standardTextSp = 24f,
-            longTextSp = 18.5f,
-            labelTextSp = 10.5f,
-            labelPaddingHorizDp = 5,
-            statusTextSp = 9f
+            standardTextDp = 27f,
+            longTextDp = 21f,
+            labelTextDp = 11f,
+            labelTopMarginDp = 20f,
+            labelMaxWidthDp = 54f,
+            statusTextDp = 9f,
+            statusBottomMarginDp = 20f
+        ),
+        MEDIUM(
+            minSizeDp = SizeF(146f, 146f),
+            rootPaddingDp = 0,
+            stageDp = 144f,
+            circleDp = 124f,
+            circlePaddingHorizDp = 9,
+            playDp = 52f,
+            playMarginDp = 2f,
+            playPaddingDp = 12,
+            playBgRes = R.drawable.bg_widget_play_squircle_large,
+            playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_large,
+            resetDp = 42f,
+            resetMarginDp = 7f,
+            resetPaddingDp = 9,
+            standardTextDp = 31f,
+            longTextDp = 24f,
+            labelTextDp = 12.5f,
+            labelTopMarginDp = 24f,
+            labelMaxWidthDp = 64f,
+            statusTextDp = 10f,
+            statusBottomMarginDp = 24f
         ),
         LARGE(
-            minSizeDp = SizeF(196f, 196f),
-            rootPaddingDp = 8,
-            stageDp = 180f,
-            circleDp = 136f,
-            circlePaddingHorizDp = 10,
-            playDp = 58f,
-            playMarginDp = 13f,
+            minSizeDp = SizeF(174f, 174f),
+            rootPaddingDp = 0,
+            stageDp = 172f,
+            circleDp = 148f,
+            circlePaddingHorizDp = 11,
+            playDp = 62f,
+            playMarginDp = 2f,
             playPaddingDp = 14,
             playBgRes = R.drawable.bg_widget_play_squircle_large,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_large,
-            resetDp = 46f,
-            resetMarginDp = 19f,
+            resetDp = 50f,
+            resetMarginDp = 8f,
             resetPaddingDp = 11,
-            standardTextSp = 34f,
-            longTextSp = 26f,
-            labelTextSp = 13.5f,
-            labelPaddingHorizDp = 8,
-            statusTextSp = 11f
+            standardTextDp = 38f,
+            longTextDp = 29f,
+            labelTextDp = 15f,
+            labelTopMarginDp = 28f,
+            labelMaxWidthDp = 76f,
+            statusTextDp = 12f,
+            statusBottomMarginDp = 28f
         ),
         XLARGE(
-            minSizeDp = SizeF(256f, 256f),
-            rootPaddingDp = 10,
-            stageDp = 236f,
-            circleDp = 178f,
+            minSizeDp = SizeF(216f, 216f),
+            rootPaddingDp = 0,
+            stageDp = 212f,
+            circleDp = 182f,
             circlePaddingHorizDp = 14,
             playDp = 76f,
-            playMarginDp = 17f,
+            playMarginDp = 3f,
             playPaddingDp = 18,
             playBgRes = R.drawable.bg_widget_play_squircle_xlarge,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_xlarge,
-            resetDp = 60f,
-            resetMarginDp = 25f,
+            resetDp = 62f,
+            resetMarginDp = 10f,
             resetPaddingDp = 14,
-            standardTextSp = 44f,
-            longTextSp = 34f,
-            labelTextSp = 17f,
-            labelPaddingHorizDp = 10,
-            statusTextSp = 13f
+            standardTextDp = 47f,
+            longTextDp = 36f,
+            labelTextDp = 18f,
+            labelTopMarginDp = 35f,
+            labelMaxWidthDp = 94f,
+            statusTextDp = 14f,
+            statusBottomMarginDp = 35f
         ),
         XXLARGE(
-            minSizeDp = SizeF(320f, 320f),
-            rootPaddingDp = 12,
-            stageDp = 296f,
-            circleDp = 224f,
+            minSizeDp = SizeF(268f, 268f),
+            rootPaddingDp = 0,
+            stageDp = 264f,
+            circleDp = 228f,
             circlePaddingHorizDp = 18,
             playDp = 94f,
-            playMarginDp = 22f,
+            playMarginDp = 4f,
             playPaddingDp = 22,
             playBgRes = R.drawable.bg_widget_play_squircle_xlarge,
             playPausedBgRes = R.drawable.bg_widget_play_squircle_paused_xlarge,
-            resetDp = 74f,
-            resetMarginDp = 32f,
+            resetDp = 76f,
+            resetMarginDp = 13f,
             resetPaddingDp = 18,
-            standardTextSp = 55f,
-            longTextSp = 42f,
-            labelTextSp = 21f,
-            labelPaddingHorizDp = 12,
-            statusTextSp = 16f
+            standardTextDp = 56f,
+            longTextDp = 44f,
+            labelTextDp = 22f,
+            labelTopMarginDp = 44f,
+            labelMaxWidthDp = 118f,
+            statusTextDp = 17f,
+            statusBottomMarginDp = 44f
         )
     }
 
@@ -237,13 +271,13 @@ object TimerWidgetRenderer {
     }
 
     internal fun resolveSizeBucket(actualSizeDp: SizeF?): WidgetSizeBucket {
-        if (actualSizeDp == null) return WidgetSizeBucket.COMPACT
+        if (actualSizeDp == null) return WidgetSizeBucket.MINI
         return WidgetSizeBucket.entries
             .lastOrNull {
                 actualSizeDp.width >= it.minSizeDp.width &&
                     actualSizeDp.height >= it.minSizeDp.height
             }
-            ?: WidgetSizeBucket.COMPACT
+            ?: WidgetSizeBucket.MINI
     }
 
     internal fun buildRemoteViewsForBucket(
@@ -269,9 +303,10 @@ object TimerWidgetRenderer {
             config.effectiveRemainingMs(nowWallClock)
         }
         val displayMs = rawRemainingMs.coerceAtLeast(0L)
-        val textSizeSp = if (displayMs >= ONE_HOUR_MS) bucket.longTextSp else bucket.standardTextSp
-        views.setTextViewTextSize(R.id.timer_chronometer, TypedValue.COMPLEX_UNIT_SP, textSizeSp)
-        views.setTextViewTextSize(R.id.timer_static_text, TypedValue.COMPLEX_UNIT_SP, textSizeSp)
+        val textSizeDp = if (displayMs >= ONE_HOUR_MS) bucket.longTextDp else bucket.standardTextDp
+        // Size dial typography in DP so system font-size zoom never overflows the fixed-DP circle.
+        views.setTextViewTextSize(R.id.timer_chronometer, TypedValue.COMPLEX_UNIT_DIP, textSizeDp)
+        views.setTextViewTextSize(R.id.timer_static_text, TypedValue.COMPLEX_UNIT_DIP, textSizeDp)
 
         when (config.state) {
             TimerStatus.RUNNING -> {
@@ -496,18 +531,38 @@ object TimerWidgetRenderer {
         val circlePadPx = dpToPx(bucket.circlePaddingHorizDp)
         views.setViewPadding(R.id.widget_circle_container, circlePadPx, 0, circlePadPx, 0)
 
+        views.setViewLayoutWidth(
+            R.id.timer_label,
+            bucket.labelMaxWidthDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        views.setViewLayoutMargin(
+            R.id.timer_label,
+            RemoteViews.MARGIN_TOP,
+            bucket.labelTopMarginDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
         views.setTextViewTextSize(
             R.id.timer_label,
-            TypedValue.COMPLEX_UNIT_SP,
-            bucket.labelTextSp
+            TypedValue.COMPLEX_UNIT_DIP,
+            bucket.labelTextDp
         )
-        val labelPadPx = dpToPx(bucket.labelPaddingHorizDp)
-        views.setViewPadding(R.id.timer_label, labelPadPx, 0, labelPadPx, 0)
 
+        views.setViewLayoutWidth(
+            R.id.timer_status_text,
+            bucket.labelMaxWidthDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
+        views.setViewLayoutMargin(
+            R.id.timer_status_text,
+            RemoteViews.MARGIN_BOTTOM,
+            bucket.statusBottomMarginDp,
+            TypedValue.COMPLEX_UNIT_DIP
+        )
         views.setTextViewTextSize(
             R.id.timer_status_text,
-            TypedValue.COMPLEX_UNIT_SP,
-            bucket.statusTextSp
+            TypedValue.COMPLEX_UNIT_DIP,
+            bucket.statusTextDp
         )
 
         views.setViewLayoutWidth(R.id.btn_play_pause, bucket.playDp, TypedValue.COMPLEX_UNIT_DIP)
