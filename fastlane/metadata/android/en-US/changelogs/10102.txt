@@ -1,0 +1,1 @@
+- Fixed startup crash (IllegalAccessError in kotlin.collections) in release builds caused by partial R8 packageScope optimization
